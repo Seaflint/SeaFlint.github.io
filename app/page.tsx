@@ -3,7 +3,6 @@ import HashScroll from "@/components/HashScroll";
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
 import Platform from "@/components/Platform";
-import Collaborate from "@/components/Collaborate";
 import Research from "@/components/Research";
 import Team from "@/components/Team";
 import ContactInvite from "@/components/ContactInvite";
@@ -25,7 +24,6 @@ export default function Home() {
       <main id="top">
         <Hero />
         <Platform />
-        <Collaborate />
         <Research />
         <Team />
         <ContactInvite />

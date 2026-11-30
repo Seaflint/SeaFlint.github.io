@@ -3,16 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
-import { LOGIN_URL, mailto } from "./site";
+import { LOGIN_URL } from "./site";
 
 const NAV_LINKS = [
   { href: "#platform", id: "platform", label: "Platform" },
   { href: "#research", id: "research", label: "Research" },
-  { href: "#collaborate", id: "collaborate", label: "Collaborate" },
   { href: "#team", id: "team", label: "Team" },
 ];
-
-const GET_IN_TOUCH = mailto("SeaFlint enquiry");
 
 export default function Header() {
   const [open, setOpen] = useState(false);
@@ -115,9 +112,6 @@ export default function Header() {
               alt="SeaFlint"
               className="h-12 w-auto brightness-0 invert"
             />
-            <span className="hidden sm:inline-flex text-lg font-bold tracking-[-0.02em]">
-              SeaFlint
-            </span>
           </a>
 
           <div className="hidden lg:flex items-center gap-9 text-sm font-semibold text-white/85">
@@ -136,12 +130,6 @@ export default function Header() {
           </div>
 
           <div className="flex items-center gap-3">
-            <a
-              href={GET_IN_TOUCH}
-              className="hidden sm:inline-flex h-11 items-center rounded-full bg-cyan px-5 text-sm font-bold text-navy shadow-[0_6px_18px_rgba(0,217,231,0.3)] transition-all hover:bg-cyan-dark active:scale-95"
-            >
-              Get in touch
-            </a>
             <a
               href={LOGIN_URL}
               className="hidden sm:inline-flex h-11 items-center px-3 text-sm font-semibold text-white/85 transition-colors hover:text-white"
@@ -207,13 +195,6 @@ export default function Header() {
                   href={LOGIN_URL}
                 >
                   Log in
-                </a>
-                <a
-                  onClick={() => setOpen(false)}
-                  className="mt-2 justify-center px-3 h-12 inline-flex items-center rounded-full bg-cyan text-base font-bold text-navy transition-colors hover:bg-cyan-dark"
-                  href={GET_IN_TOUCH}
-                >
-                  Get in touch
                 </a>
               </div>
             </aside>

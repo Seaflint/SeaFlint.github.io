@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { mailto, PAPER_URL } from "./site";
 
 type GalleryImage = {
   id: string;
@@ -14,8 +13,7 @@ type GalleryImage = {
   alt: string;
   /**
    * An explanatory diagram rather than a genuine platform screenshot. These
-   * illustrate features that have no real captured output, and are deliberately
-   * kept out of the "View all screenshots" gallery.
+   * illustrate features that have no real captured output.
    */
   diagram?: boolean;
 };
@@ -23,15 +21,7 @@ type GalleryImage = {
 type Feature = {
   id: string;
   menuLabel: string;
-  originalTitle: string;
-  body: string;
-  /** Extra JSX-free note rendered under the body. */
-  note?: string;
   imageIds: string[];
-  /** Feature-specific action link (label + mailto subject). */
-  action?: { label: string; subject: string };
-  /** Show the arXiv paper link under this feature. */
-  paperLink?: boolean;
 };
 
 const IMAGES: GalleryImage[] = [
@@ -73,17 +63,6 @@ const IMAGES: GalleryImage[] = [
   },
   // Explanatory diagrams for features with no captured platform output.
   {
-    id: "diagram-cleaning",
-    src: "/assets/diagram-cleaning-optimisation.svg",
-    w: 800,
-    h: 450,
-    diagram: true,
-    title: "Timing cleaning to hull condition",
-    caption:
-      "Diagram: cleaning timed to measured hull condition keeps excess fuel use lower than a fixed calendar interval. Illustration of the approach, not vessel data.",
-    alt: "Schematic comparing two curves of excess fuel use from fouling. A fixed interval allows higher peaks before each clean; condition-based timing keeps peaks lower across the same number of cleans.",
-  },
-  {
     id: "diagram-savings",
     src: "/assets/diagram-fuel-savings.svg",
     w: 800,
@@ -107,72 +86,13 @@ const IMAGES: GalleryImage[] = [
   },
 ];
 
-/** The screenshot gallery shows genuine platform captures only. */
-const SCREENSHOTS = IMAGES.filter((i) => !i.diagram);
-
 const FEATURES: Feature[] = [
-  {
-    id: "cleaning-optimisation",
-    menuLabel: "Cleaning optimisation",
-    originalTitle: "Vessel-Specific Cleaning Optimization",
-    body: "SeaFlint finds the exact moments cleaning a hull delivers cost-effective fuel savings, replacing fixed maintenance intervals with data-driven decisions.",
-    imageIds: ["diagram-cleaning"],
-  },
-  {
-    id: "predictive-modelling",
-    menuLabel: "Predictive modelling",
-    originalTitle: "Advanced Predictive Modelling",
-    body: "XGBoost and other machine-learning models trained on real-world sensor data to predict fuel consumption and capture the impact of hull fouling.",
-    imageIds: ["dash-3"],
-  },
-  {
-    id: "dashboard-overview",
-    menuLabel: "Dashboard overview",
-    originalTitle: "Everything in One Place",
-    body: "Voyage maps, time-series plots, and model-evaluation metrics stay in one interactive dashboard for faster review.",
-    imageIds: ["dash-4"],
-  },
-  {
-    id: "voyage-visibility",
-    menuLabel: "Voyage visibility",
-    originalTitle: "Full Voyage Visibility",
-    body: "Track fleet movements on an interactive map and inspect any point for date, time, position, and flagged anomalies.",
-    imageIds: ["dash-1"],
-  },
-  {
-    id: "clean-vs-fouled",
-    menuLabel: "Clean vs fouled hull",
-    originalTitle: "Clean vs. Fouled Hull",
-    body: "Visualisation of observed and predicted fuel consumption together with the clean-hull baseline and confidence intervals.",
-    imageIds: ["dash-3"],
-  },
-  {
-    id: "model-evaluation",
-    menuLabel: "Model evaluation",
-    originalTitle: "Trust Built In",
-    body: "Managers can validate model performance with R², RMSE, and MAE metrics without relying on static reports.",
-    imageIds: ["dash-2"],
-  },
-  {
-    id: "fuel-savings",
-    menuLabel: "Fuel savings research",
-    originalTitle: "Up to 5% Fuel Savings",
-    body: "Numerical experiments using four years of sensor data from nine vessels indicated potential fuel-consumption reductions of up to 5%, accounting for additional cleaning costs.",
-    note: "Results depend on the vessels, data and assumptions studied; they are not a guarantee of operational savings.",
-    imageIds: ["diagram-savings"],
-    paperLink: true,
-  },
-  {
-    id: "data-access",
-    menuLabel: "Data requirements and access",
-    originalTitle: "Data requirements and access",
-    body: "The current source for the weather and marine data limits the amount of data we can download and is only available for non-commercial purposes.",
-    imageIds: ["diagram-data"],
-    action: {
-      label: "Contact us to discuss access",
-      subject: "SeaFlint enquiry — Data requirements and access",
-    },
-  },
+  { id: "predictive-modelling", menuLabel: "Predictive modelling", imageIds: ["dash-3"] },
+  { id: "dashboard-overview", menuLabel: "Dashboard overview", imageIds: ["dash-4"] },
+  { id: "voyage-visibility", menuLabel: "Voyage visibility", imageIds: ["dash-1"] },
+  { id: "model-evaluation", menuLabel: "Model evaluation", imageIds: ["dash-2"] },
+  { id: "fuel-savings", menuLabel: "Fuel savings research", imageIds: ["diagram-savings"] },
+  { id: "data-access", menuLabel: "Data requirements and access", imageIds: ["diagram-data"] },
 ];
 
 const DEFAULT_ID = "voyage-visibility";
@@ -180,11 +100,8 @@ const DEFAULT_INDEX = Math.max(0, FEATURES.findIndex((f) => f.id === DEFAULT_ID)
 const imageById = (id: string) => IMAGES.find((i) => i.id === id)!;
 
 export default function Platform() {
-  // Feature mode is a slideshow across the eight features (one image each);
-  // gallery mode steps through the genuine screenshots instead.
+  // A slideshow across the features (one image each).
   const [featureIndex, setFeatureIndex] = useState(DEFAULT_INDEX);
-  const [galleryMode, setGalleryMode] = useState(false);
-  const [galleryIdx, setGalleryIdx] = useState(0);
   const [lightbox, setLightbox] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
 
@@ -203,40 +120,23 @@ export default function Platform() {
     if (window.location.hash.replace("#", "") === "about") setAboutOpen(true);
   }, []);
 
-  const featureImage = feature.imageIds.length > 0 ? imageById(feature.imageIds[0]) : undefined;
-  const currentImage = galleryMode ? SCREENSHOTS[galleryIdx] : featureImage;
+  const currentImage = feature.imageIds.length > 0 ? imageById(feature.imageIds[0]) : undefined;
 
-  const selectFeature = (id: string) => {
-    const i = FEATURES.findIndex((f) => f.id === id);
-    if (i >= 0) setFeatureIndex(i);
-    setGalleryMode(false);
-  };
+  // Slideshow navigation. Features wrap around at both ends.
+  const goPrev = () => setFeatureIndex((n) => (n - 1 + FEATURES.length) % FEATURES.length);
+  const goNext = () => setFeatureIndex((n) => (n + 1) % FEATURES.length);
 
-  // Slideshow navigation. Features wrap around; gallery images stop at each end.
-  const goPrev = () =>
-    galleryMode
-      ? setGalleryIdx((n) => Math.max(0, n - 1))
-      : setFeatureIndex((n) => (n - 1 + FEATURES.length) % FEATURES.length);
-
-  const goNext = () =>
-    galleryMode
-      ? setGalleryIdx((n) => Math.min(SCREENSHOTS.length - 1, n + 1))
-      : setFeatureIndex((n) => (n + 1) % FEATURES.length);
-
-  const atStart = galleryMode && galleryIdx === 0;
-  const atEnd = galleryMode && galleryIdx === SCREENSHOTS.length - 1;
-
-  // Auto-advance the feature slideshow every 6s. Paused in gallery mode, while
-  // the lightbox is open, or when the user prefers reduced motion. The timer
-  // resets on featureIndex, so manual navigation gets a full interval.
+  // Auto-advance the slideshow every 6s. Paused while the lightbox is open, or
+  // when the user prefers reduced motion. The timer resets on featureIndex, so
+  // manual navigation gets a full interval.
   useEffect(() => {
-    if (galleryMode || lightbox) return;
+    if (lightbox) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setInterval(() => {
       setFeatureIndex((n) => (n + 1) % FEATURES.length);
     }, 6000);
     return () => window.clearInterval(timer);
-  }, [galleryMode, lightbox, featureIndex]);
+  }, [lightbox, featureIndex]);
 
   // Lightbox: focus management, focus containment and Escape.
   useEffect(() => {
@@ -290,98 +190,16 @@ export default function Platform() {
       <div className="mx-auto max-w-[1200px] px-5 sm:px-6">
         <div className="mb-10 text-center fade-in-up">
           <h2 className="font-h2 text-[clamp(1.9rem,3.4vw,2.75rem)] font-bold tracking-[-0.02em] text-navy">
-            See what SeaFlint reveals
+            Explore the SeaFlint dashboard
           </h2>
           <p className="mt-3 text-[1.05rem] text-navy/70 max-w-2xl mx-auto">
-            Explore vessel data, compare fuel performance and examine model predictions.
-          </p>
-        </div>
-
-        {/* Controls — persistent selector label, gallery toggle and current selection on one row */}
-        <div className="mb-5 flex flex-wrap items-center gap-x-5 gap-y-3 fade-in-up">
-          <div className="flex items-center gap-2">
-            <label htmlFor="feature-select" className="text-sm font-semibold text-navy/70">
-              Explore all 8 features
-            </label>
-            <select
-              id="feature-select"
-              value={galleryMode ? "" : feature.id}
-              onChange={(e) => selectFeature(e.target.value)}
-              className="h-11 rounded-xl border border-navy/15 bg-white px-3 text-sm font-semibold text-navy shadow-sm focus:border-cyan"
-            >
-              {galleryMode && (
-                <option value="" disabled>
-                  Viewing all screenshots
-                </option>
-              )}
-              {FEATURES.map((f) => (
-                <option key={f.id} value={f.id}>
-                  {f.menuLabel}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setGalleryMode((g) => !g)}
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-navy/20 bg-white px-5 text-sm font-semibold text-navy transition-colors hover:border-cyan hover:text-cyan"
-          >
-            <span className="material-symbols-outlined text-lg">
-              {galleryMode ? "arrow_back" : "gallery_thumbnail"}
-            </span>
-            {galleryMode ? "Back to selected feature" : "View all screenshots"}
-          </button>
-
-          <p className="flex items-center gap-1.5 text-sm text-navy/70" aria-live="polite">
-            <span className="material-symbols-outlined text-lg text-cyan-dark">check_circle</span>
-            {galleryMode ? (
-              <>All screenshots — {SCREENSHOTS.length} images</>
-            ) : (
-              <>
-                Selected: <span className="font-bold text-navy">{feature.originalTitle}</span>
-              </>
-            )}
+            View vessel data, compare fuel performance and examine model predictions.
           </p>
         </div>
 
         {/* Content card */}
         <div className="overflow-hidden rounded-xl border border-navy/10 bg-white shadow-[0_18px_50px_rgba(5,40,61,0.12)] fade-in-up">
-          {/* Top: description (feature mode only) */}
-          {!galleryMode && (
-            <div className="flex flex-col items-center gap-4 px-6 pb-2 pt-8 text-center md:px-9 md:pt-10">
-              <h3 className="font-h3 text-[1.5rem] font-bold leading-tight tracking-[-0.01em] text-navy">
-                {feature.originalTitle}
-              </h3>
-              <p className="max-w-2xl text-[1rem] leading-relaxed text-navy/75">{feature.body}</p>
-              {feature.note && (
-                <p className="max-w-2xl text-sm leading-relaxed text-navy/55">{feature.note}</p>
-              )}
-              {feature.paperLink && (
-                <a
-                  href={PAPER_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-sm font-bold text-cyan-dark hover:underline"
-                >
-                  Read the full paper on arXiv
-                  <span className="material-symbols-outlined text-base">arrow_outward</span>
-                  <span className="sr-only">(opens in a new tab)</span>
-                </a>
-              )}
-              {feature.action && (
-                <a
-                  href={mailto(feature.action.subject)}
-                  className="inline-flex items-center gap-1 text-sm font-bold text-cyan-dark hover:underline"
-                >
-                  {feature.action.label}
-                  <span className="material-symbols-outlined text-base">arrow_forward</span>
-                </a>
-              )}
-            </div>
-          )}
-
-          {/* Below: image viewer */}
+          {/* Image viewer */}
           <div className="flex flex-col bg-pale/60 p-5 sm:p-7">
             {currentImage ? (
               <>
@@ -410,9 +228,8 @@ export default function Platform() {
                   <button
                     type="button"
                     onClick={goPrev}
-                    disabled={atStart}
-                    className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-navy/20 bg-white text-navy transition-colors hover:border-cyan disabled:cursor-not-allowed disabled:opacity-35"
-                    aria-label={galleryMode ? "Previous image" : "Previous feature"}
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-navy/20 bg-white text-navy transition-colors hover:border-cyan"
+                    aria-label="Previous feature"
                   >
                     <span className="material-symbols-outlined">chevron_left</span>
                   </button>
@@ -420,18 +237,15 @@ export default function Platform() {
                   <div className="min-w-0 flex-1 text-center">
                     <p className="truncate text-sm font-semibold text-navy">{currentImage.title}</p>
                     <p className="text-xs text-navy/60">
-                      {galleryMode
-                        ? `Image ${galleryIdx + 1} of ${SCREENSHOTS.length}`
-                        : `Feature ${featureIndex + 1} of ${FEATURES.length}`}
+                      Feature {featureIndex + 1} of {FEATURES.length}
                     </p>
                   </div>
 
                   <button
                     type="button"
                     onClick={goNext}
-                    disabled={atEnd}
-                    className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-navy/20 bg-white text-navy transition-colors hover:border-cyan disabled:cursor-not-allowed disabled:opacity-35"
-                    aria-label={galleryMode ? "Next image" : "Next feature"}
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-navy/20 bg-white text-navy transition-colors hover:border-cyan"
+                    aria-label="Next feature"
                   >
                     <span className="material-symbols-outlined">chevron_right</span>
                   </button>
@@ -449,32 +263,27 @@ export default function Platform() {
                   View larger
                 </button>
 
-                {!galleryMode && (
-                  <div className="mx-auto mt-5 flex flex-wrap items-center justify-center gap-2">
-                    {FEATURES.map((f, i) => (
-                      <button
-                        key={f.id}
-                        type="button"
-                        onClick={() => setFeatureIndex(i)}
-                        aria-label={`Show ${f.menuLabel}`}
-                        aria-current={i === featureIndex ? "true" : undefined}
-                        className={`h-2.5 rounded-full transition-all ${
-                          i === featureIndex
-                            ? "w-7 bg-cyan-dark"
-                            : "w-2.5 bg-navy/25 hover:bg-navy/45"
-                        }`}
-                      />
-                    ))}
-                  </div>
-                )}
+                <div className="mx-auto mt-5 flex flex-wrap items-center justify-center gap-2">
+                  {FEATURES.map((f, i) => (
+                    <button
+                      key={f.id}
+                      type="button"
+                      onClick={() => setFeatureIndex(i)}
+                      aria-label={`Show ${f.menuLabel}`}
+                      aria-current={i === featureIndex ? "true" : undefined}
+                      className={`h-2.5 rounded-full transition-all ${
+                        i === featureIndex
+                          ? "w-7 bg-cyan-dark"
+                          : "w-2.5 bg-navy/25 hover:bg-navy/45"
+                      }`}
+                    />
+                  ))}
+                </div>
               </>
             ) : (
               <div className="flex min-h-[220px] flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-navy/15 bg-white/60 p-8 text-center">
                 <span className="material-symbols-outlined text-4xl text-navy/30">image</span>
-                <p className="max-w-sm text-sm text-navy/60">
-                  No screenshot for this view yet. Browse every available screenshot with “View all
-                  screenshots”.
-                </p>
+                <p className="max-w-sm text-sm text-navy/60">No screenshot for this feature yet.</p>
               </div>
             )}
           </div>

@@ -1,11 +1,12 @@
 "use client";
 
 // The hero background video is disabled for now — the still image is used instead.
-// To restore it: uncomment the react import, the state/effect block, the <video>
-// element and the pause/play control, then remove the <Image> that replaced it.
+// To restore it: first restore public/assets/hero.mp4 from git history (it was
+// removed as unused), then uncomment the react import, the state/effect block, the
+// <video> element and the pause/play control, and remove the <Image> that replaced it.
 // import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { mailto } from "./site";
+import { LOGIN_URL, mailto } from "./site";
 
 export default function Hero() {
   // const videoRef = useRef<HTMLVideoElement>(null);
@@ -34,15 +35,6 @@ export default function Hero() {
   //     setPlaying(false);
   //   }
   // };
-
-  const scrollToPlatform = (e: React.MouseEvent) => {
-    e.preventDefault();
-    const el = document.getElementById("platform");
-    if (!el) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    el.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
-    history.pushState(null, "", "#platform");
-  };
 
   return (
     <section
@@ -95,11 +87,10 @@ export default function Hero() {
           </p>
           <div className="fade-in-up delay-3 mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
             <a
-              href="#platform"
-              onClick={scrollToPlatform}
+              href={LOGIN_URL}
               className="inline-flex h-12 items-center justify-center rounded-full bg-cyan px-7 text-base font-bold text-navy shadow-[0_8px_24px_rgba(0,217,231,0.3)] transition-all duration-200 hover:bg-cyan-dark active:scale-95"
             >
-              Explore the tool
+              Log in
               <span className="material-symbols-outlined ml-1 text-xl">arrow_forward</span>
             </a>
             <a

@@ -11,7 +11,7 @@ export default function Research() {
               The research behind SeaFlint
             </span>
             <h2 className="mb-4 font-h2 text-[clamp(1.8rem,3vw,2.5rem)] font-bold leading-tight tracking-[-0.02em] text-navy">
-              Grounded in peer-reviewed research
+              Grounded in research
             </h2>
             <p className="text-[1.05rem] leading-relaxed text-navy/75">
               SeaFlint is built on peer-reviewed academic research. If you want to dive deeper into

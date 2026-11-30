@@ -3,18 +3,19 @@
 import Image from "next/image";
 import { useState } from "react";
 
+// Ordered to match the author list on the research paper.
 const TEAM = [
-  {
-    img: "/assets/team-3.webp",
-    name: "Marah Thormann",
-    role: "Lead Researcher, Predictive Analytics",
-    bio: "Led the development and deployment of SeaFlint's machine learning and predictive modelling capabilities, enabling accurate estimation of fuel consumption and the operational impacts of hull fouling.",
-  },
   {
     img: "/assets/team-1.webp",
     name: "Samuel Ward",
     role: "Lead Researcher, Optimization & Software Development",
     bio: "Leads the development of SeaFlint's optimization algorithms and overall software platform. He is responsible for translating advanced mathematical models into a scalable decision-support system, overseeing the design, implementation, and continuous evolution of SeaFlint's computational infrastructure and user-facing tools.",
+  },
+  {
+    img: "/assets/team-3.webp",
+    name: "Marah Thormann",
+    role: "Lead Researcher, Predictive Analytics",
+    bio: "Led the development and deployment of SeaFlint's machine learning and predictive modelling capabilities, enabling accurate estimation of fuel consumption and the operational impacts of hull fouling.",
   },
   {
     img: "/assets/team-2.webp",
